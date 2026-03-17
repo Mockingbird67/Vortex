@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX // V2_ULTIMATE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root { --red: #FF0000; }
+        body { background: #000; color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .brutal-card { border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02); }
+        
+        /* Smooth state switching */
+        .page-node { display: none; opacity: 0; transition: opacity 0.5s ease; }
+        .page-node.active { display: block; opacity: 1; }
+
+        input::placeholder { color: #333; }
+        .glitch-text { text-shadow: 2px 0 var(--red); }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <nav class="flex justify-between items-center mb-16 max-w-7xl mx-auto">
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-8 bg-red-600"></div>
+            <span class="mono text-[10px] font-bold tracking-[0.5em] uppercase">Vortex_v2.0</span>
+        </div>
+        <div class="mono text-[9px] text-zinc-600 uppercase">Status: <span id="sys-status" class="text-white">Standby</span></div>
+    </nav>
+
+    <section id="node1" class="page-node active max-w-7xl mx-auto py-20">
+        <div class="mb-12">
+            <span class="mono text-red-600 font-bold text-xs tracking-widest uppercase">Target_Inbound</span>
+            <h1 class="text-7xl md:text-[10rem] font-black uppercase leading-[0.85] tracking-tighter">
+                Deep <br> <span class="text-zinc-900 italic">Scan.</span>
+            </h1>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 max-w-5xl">
+            <input type="text" id="ytInput" placeholder="PASTE_CHANNEL_ID_HERE" 
+                   class="flex-1 bg-transparent border-b-4 border-zinc-800 p-6 text-2xl md:text-4xl mono outline-none focus:border-red-600 transition-colors uppercase">
+            <button onclick="initiateExtraction()" class="bg-white text-black px-12 py-6 font-black text-sm uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all">
+                Execute
+            </button>
+        </div>
+        <p class="mt-8 mono text-[10px] text-zinc-600">REQUIRED: API_KEY_V3 // PROTOCOL: GET_CHANNEL_DATA</p>
+    </section>
+
+    <section id="node2" class="page-node max-w-7xl mx-auto py-40 text-center">
+        <div class="inline-block w-24 h-1 bg-zinc-800 mb-8 overflow-hidden">
+            <div id="p-bar" class="h-full bg-red-600 w-0 transition-all duration-300"></div>
+        </div>
+        <h2 class="mono text-xs uppercase tracking-[1em] text-zinc-500 animate-pulse">Deconstructing_Binary_Packets</h2>
+    </section>
+
+    <script>
+        // INSERT YOUR API KEY HERE
+        const CORE_KEY = 'AIzaSyAAkwmJMdVgd9ZOaDJR6wqFJBqGgI6Zi0I';
+
+        async function initiateExtraction() {
+            const val = document.getElementById('ytInput').value.trim();
+            if(!val) return;
+
+            // Shift UI to Processing
+            switchNode('node1', 'node2');
+            document.getElementById('sys-status').innerText = "Syncing";
+
+            let progress = 0;
+            const bar = document.getElementById('p-bar');
+            
+            const timer = setInterval(async () => {
+                progress += Math.floor(Math.random() * 10) + 2;
+                bar.style.width = progress + "%";
+                
+                if(progress >= 100) {
+                    clearInterval(timer);
+                    await runCoreService(val);
+                }
+            }, 100);
+        }
+
+        function switchNode(oldId, newId) {
+            document.getElementById(oldId).classList.remove('active');
+            setTimeout(() => {
+                document.getElementById(newId).classList.add('active');
+            }, 500);
+        }
+
+        async function runCoreService(id) {
+            try {
+                const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${id}&key=${CORE_KEY}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if(data.items && data.items.length > 0) {
+                    // Logic to pass data to Part 2 goes here
+                    renderFinalMatrix(data.items[0]);
+                } else {
+                    alert("ID ERROR: Target not found.");
+                    location.reload();
+                }
+            } catch(e) {
+                alert("CRITICAL: API Connection Failed.");
+                location.reload();
+            }
+        }
+    </script>
+    <section id="node3" class="page-node max-w-7xl mx-auto py-10">
+        <div class="flex flex-col md:flex-row items-center gap-8 mb-20 border-b border-white/10 pb-12">
+            <div id="finalAvatar" class="w-32 h-32 md:w-48 md:h-48 bg-zinc-900 border-2 border-white/20 grayscale hover:grayscale-0 transition-all duration-700"></div>
+            <div class="text-center md:text-left">
+                <span class="mono text-red-600 font-bold text-xs uppercase tracking-[0.3em]">Verified_Target</span>
+                <h2 id="finalName" class="text-5xl md:text-8xl font-black uppercase italic tracking-tighter leading-none">---</h2>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <div class="brutal-card p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <span class="mono text-[10px] text-zinc-500 font-bold uppercase tracking-[0.5em]">Network_Reach (Subs)</span>
+                <div id="finalSubs" class="text-6xl md:text-9xl font-black tracking-tighter tabular-nums">0</div>
+            </div>
+
+            <div class="bg-red-600 text-black p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <span class="mono text-[10px] font-bold uppercase tracking-[0.5em] opacity-70">Total_Traffic_Volume</span>
+                <div id="finalViews" class="text-6xl md:text-9xl font-black tracking-tighter tabular-nums">0</div>
+            </div>
+
+            <div class="brutal-card p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <span class="mono text-[10px] text-zinc-500 font-bold uppercase tracking-[0.5em]">Asset_Inventory</span>
+                <div id="finalVids" class="text-6xl md:text-9xl font-black tracking-tighter tabular-nums">0</div>
+            </div>
+        </div>
+
+        <footer class="mt-20 pt-10 border-t border-white/5 flex justify-between items-center opacity-30 mono text-[9px] uppercase tracking-widest">
+            <span>© 2026 VORTEX_INFRASTRUCTURE</span>
+            <span>Powered by Nipuna Manodhya</span>
+        
+            <span>ENCRYPTED_DATA_STREAM</span>
+        </footer>
+    </section>
+
+    <script>
+        function renderFinalMatrix(item) {
+            const stats = item.statistics;
+            const snip = item.snippet;
+
+            // Inject Data into the UI
+            document.getElementById('finalName').innerText = snip.title;
+            document.getElementById('finalSubs').innerText = Number(stats.subscriberCount).toLocaleString();
+            document.getElementById('finalViews').innerText = Number(stats.viewCount).toLocaleString();
+            document.getElementById('finalVids').innerText = Number(stats.videoCount).toLocaleString();
+            
+            // Inject Image
+            document.getElementById('finalAvatar').innerHTML = `<img src="${snip.thumbnails.high.url}" class="w-full h-full object-cover">`;
+
+            // Final UI Shift
+            switchNode('node2', 'node3');
+            document.getElementById('sys-status').innerHTML = '<span class="text-emerald-500">Extraction_Complete</span>';
+        }
+    </script>
+</body>
+</html>
